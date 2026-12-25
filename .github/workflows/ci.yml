@@ -143,9 +143,9 @@ jobs:
             -Pandroid.testInstrumentationRunnerArguments.smb=8445
       - name: No test was skipped
         run: |
-          f=$(find android-check/build/outputs/androidTest-results -name 'TEST-*.xml')
-          grep -h '<testsuite ' $f
-          ! grep -q '<skipped' $f
+          cd android-check/build/outputs/androidTest-results
+          grep -rhE --include='TEST-*.xml' '<test(suite|case) ' .
+          ! grep -rq --include='TEST-*.xml' '<skipped' .
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
