@@ -16,4 +16,6 @@ All notable changes, newest first. The format follows
   photo files, recovery from broken uploads, lost files and copied databases.
 - Sync with an app's own server through a small interface.
 - Folders on WebDAV servers, tested with Apache and Nextcloud.
+- Network folders over SMB 2 and 3, tested with Samba: plain, signed and
+  encrypted.
 - The automatic readable copy in a folder on the device.

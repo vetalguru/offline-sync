@@ -83,6 +83,23 @@ jobs:
         run: .github/scripts/webdav.sh ${{ matrix.server }} > settings && tr ' ' '\n' < settings >> "$GITHUB_ENV"
       - run: ./gradlew :webdav:test
 
+  smb:
+    name: "SMB: against a real Samba (${{ matrix.mode }})"
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [default, strict, old]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q samba
+      - run: eval "$(sudo .github/scripts/samba.sh ${{ matrix.mode }})" && ./gradlew :smb:test
+
   kotlin-style:
     name: "Kotlin: ktlint and detekt"
     runs-on: ubuntu-24.04

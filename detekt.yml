@@ -20,6 +20,8 @@ performance:
     # The arguments of an SQL statement.
     active: false
 style:
+  ThrowsCount:
+    max: 4
   DestructuringDeclarationWithTooManyEntries:
     maxDestructuringEntries: 4
   MaxLineLength:
