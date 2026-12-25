@@ -1,0 +1,98 @@
+name: CI
+
+# One job per check: each shows on its own, a failure names exactly what
+# broke, and they all run side by side.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: "Repo: VERSION is SemVer"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          v=$(cat VERSION)
+          if ! [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error file=VERSION::VERSION must be X.Y.Z, got '$v'"
+            exit 1
+          fi
+          echo "VERSION $v"
+
+  secrets:
+    name: "Repo: secrets scan (gitleaks)"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks, the whole history
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest \
+            git /repo --redact --verbose
+
+  # --- Kotlin ----------------------------------------------------------------
+
+  kotlin-core:
+    name: "Kotlin: store, merging and folder sync"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      # 2000 random histories of each kind; a failure names its seed (SEED=n).
+      - run: ./gradlew :core:test
+        env:
+          SYNC_SEEDS: 2000
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: core-test-reports
+          path: "*/build/reports/tests"
+          retention-days: 3
+
+  kotlin-style:
+    name: "Kotlin: ktlint and detekt"
+    runs-on: ubuntu-24.04
+    env:
+      MAVEN: https://maven-central.storage-download.googleapis.com/maven2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      # Pinned jars from Maven Central, checked by SHA-256.
+      - name: Get ktlint 1.8.0 and detekt 1.23.8
+        run: |
+          curl -fsSL -o /tmp/ktlint.jar "$MAVEN/com/pinterest/ktlint/ktlint-cli/1.8.0/ktlint-cli-1.8.0-all.jar"
+          curl -fsSL -o /tmp/detekt.jar "$MAVEN/io/gitlab/arturbosch/detekt/detekt-cli/1.23.8/detekt-cli-1.23.8-all.jar"
+          sha256sum -c - <<'SUMS'
+          369ad2b789f95a011f807e1fcb690ccef80bd7cd014fd139e73ae82dcc0baeab  /tmp/ktlint.jar
+          3afe89a11120303c73c9bdda3d8fe558dd9070a6937d27819ddc04b275381245  /tmp/detekt.jar
+          SUMS
+      - name: ktlint
+        if: always()
+        run: java -jar /tmp/ktlint.jar --relative "**/*.kt" "**/*.kts"
+      - name: What ktlint would change
+        if: failure()
+        run: |
+          java -jar /tmp/ktlint.jar --log-level=none --format "**/*.kt" "**/*.kts" > /dev/null || true
+          git diff
+      - name: detekt
+        if: always()
+        run: java -jar /tmp/detekt.jar --input . --excludes '**/build/**' --build-upon-default-config --config detekt.yml
