@@ -1,0 +1,25 @@
+# Secrets never go into the repository.
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+local.properties
+.env
+.env.*
+
+# Go
+*.test
+*.out
+coverage.*
+
+# Gradle
+.gradle/
+.kotlin/
+build/
+
+# IDEs and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store

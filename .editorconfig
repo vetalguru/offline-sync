@@ -1,0 +1,29 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml,json,md}]
+indent_size = 2
+
+[{*.go,go.mod,Makefile}]
+indent_style = tab
+
+# ktlint (CI: "Kotlin: ktlint and detekt"), Android Studio style.
+[*.{kt,kts}]
+ktlint_code_style = android_studio
+max_line_length = 140
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+ktlint_function_naming_ignore_when_annotated_with = Composable
+# A table of conditions stays a table.
+ktlint_standard_blank-line-between-when-conditions = disabled
+
+# Tests hold exact JSON bodies on one line each.
+[**/src/test/**.kt]
+max_line_length = off
