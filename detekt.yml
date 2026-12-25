@@ -1,0 +1,43 @@
+# detekt 1.23, on top of its default config (CI: "Kotlin: ktlint and detekt").
+complexity:
+  CyclomaticComplexMethod:
+    threshold: 20
+  NestedBlockDepth:
+    threshold: 5
+  ComplexCondition:
+    threshold: 5
+  LongParameterList:
+    functionThreshold: 9
+    constructorThreshold: 9
+    excludes: ['**/test/**']
+  TooManyFunctions:
+    # The store and the folder sync are each one place on purpose.
+    thresholdInFiles: 30
+    thresholdInClasses: 30
+    ignorePrivate: true
+performance:
+  SpreadOperator:
+    # The arguments of an SQL statement.
+    active: false
+style:
+  DestructuringDeclarationWithTooManyEntries:
+    maxDestructuringEntries: 4
+  MaxLineLength:
+    maxLineLength: 140
+    excludes: ['**/test/**']
+  MagicNumber:
+    excludes: ['**/test/**', '**/testkit/**']
+    # Bases, bytes and time units.
+    ignoreNumbers: ['-1', '0', '1', '2', '16', '24', '60', '1000', '1024', '3600000', '3', '12', '30', '32']
+  ReturnCount:
+    # Early returns are this code's style.
+    active: false
+exceptions:
+  SwallowedException:
+    # "Not there" is an answer, and a damaged file is reported by its name.
+    active: false
+  TooGenericExceptionThrown:
+    excludes: ['**/test/**']
+naming:
+  MatchingDeclarationName:
+    active: false

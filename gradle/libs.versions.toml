@@ -1,0 +1,22 @@
+[versions]
+kotlin = "2.4.20"
+kotlinx-serialization = "1.13.0"
+tink = "1.24.0"
+okhttp = "5.5.1"
+smbj = "0.15.0"
+sqlite-jdbc = "3.55.0.0"
+slf4j = "2.0.20"
+junit = "4.13.2"
+
+[libraries]
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+tink = { module = "com.google.crypto.tink:tink-android", version.ref = "tink" }
+okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+smbj = { module = "com.hierynomus:smbj", version.ref = "smbj" }
+sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite-jdbc" }
+slf4j-nop = { module = "org.slf4j:slf4j-nop", version.ref = "slf4j" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

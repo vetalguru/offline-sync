@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
+[SemVer](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- The design: the format of the shared folder, the rules of merging, the key,
+  and what happens when something breaks.
+- The store on a device: records in the app's own SQLite, changes made as one,
+  operations with parts in two spaces, a list of changes that lost to others.
+- Sync through a folder: encrypted change files and snapshots of each device,
+  photo files, recovery from broken uploads, lost files and copied databases.
+- Sync with an app's own server through a small interface.
+- The automatic readable copy in a folder on the device.
