@@ -1,0 +1,26 @@
+name: Release
+
+# A tag vX.Y.Z makes a GitHub release with the notes from the CHANGELOG. There
+# is nothing to download: apps take the source at the tag (docs/migration.md).
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: "Release: publish the notes"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag is the version
+        run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          .github/scripts/release-notes.sh "$(cat VERSION)" > notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "offline-sync $GITHUB_REF_NAME" --notes-file notes.md

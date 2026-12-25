@@ -6,6 +6,8 @@ All notable changes, newest first. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-25
+
 ### Added
 
 - The design: the format of the shared folder, the rules of merging, the key,
@@ -23,3 +25,4 @@ All notable changes, newest first. The format follows
 - `go/`: accounts, password hashes, a sign-in limiter, SQLite with migrations
   and backups for the apps' servers.
 - The automatic readable copy in a folder on the device.
+- How to move babylog and moneylog onto it: docs/migration.md.
