@@ -24,6 +24,7 @@ How it works and why: [docs/design.md](docs/design.md). What a storage must do:
 |---|---|---|
 | `core` | the store, merging, sync, encryption, a local folder as storage | Tink, kotlinx.serialization |
 | `jdbc` | SQLite on a computer | sqlite-jdbc |
+| `webdav` | a folder on a WebDAV server: a NAS, Nextcloud, Apache | OkHttp |
 | `testkit` | the tests every storage must pass | |
 
 ## Use
@@ -49,7 +50,9 @@ val report = FolderSync(storage, store, home.id, secret).sync()   // off the mai
 ```
 
 JDK 17 or later. The Android SDK is not needed. `SYNC_SEEDS=5000` runs more
-random histories, `SEED=42` repeats one.
+random histories, `SEED=42` repeats one. The tests against real servers need
+Docker: `env $(.github/scripts/webdav.sh apache) ./gradlew :webdav:test`;
+without it they are skipped.
 
 ## License
 

@@ -15,4 +15,5 @@ All notable changes, newest first. The format follows
 - Sync through a folder: encrypted change files and snapshots of each device,
   photo files, recovery from broken uploads, lost files and copied databases.
 - Sync with an app's own server through a small interface.
+- Folders on WebDAV servers, tested with Apache and Nextcloud.
 - The automatic readable copy in a folder on the device.

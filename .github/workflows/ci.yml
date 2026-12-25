@@ -65,6 +65,24 @@ jobs:
           path: "*/build/reports/tests"
           retention-days: 3
 
+  webdav:
+    name: "WebDAV: against a real server (${{ matrix.server }})"
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        server: [apache, nextcloud]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Start ${{ matrix.server }}
+        run: .github/scripts/webdav.sh ${{ matrix.server }} > settings && tr ' ' '\n' < settings >> "$GITHUB_ENV"
+      - run: ./gradlew :webdav:test
+
   kotlin-style:
     name: "Kotlin: ktlint and detekt"
     runs-on: ubuntu-24.04

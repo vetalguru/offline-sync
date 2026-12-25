@@ -18,4 +18,4 @@ dependencyResolutionManagement {
     }
 }
 
-include(":core", ":jdbc", ":testkit")
+include(":core", ":jdbc", ":testkit", ":webdav")
