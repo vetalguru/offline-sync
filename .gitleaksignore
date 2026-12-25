@@ -1,0 +1,3 @@
+# The password of the test container in .github/scripts/webdav.sh.
+a4278001eca5646eb7f4cf6297fa635fd9202623:.github/scripts/webdav.sh:curl-auth-user:46
+a4278001eca5646eb7f4cf6297fa635fd9202623:.github/scripts/webdav.sh:curl-auth-user:51

@@ -8,6 +8,8 @@
 # apache is what QNAP's QTS uses for WebDAV, too.
 set -euo pipefail
 port="${2:-8088}"
+# Of the container only.
+login=sync:sync-password
 docker rm -f "sync-$1" > /dev/null 2>&1 || true
 case "$1" in
   apache)
@@ -43,10 +45,10 @@ CONF
 esac
 # Ready when it lets the user in; then make the folder where it is missing.
 for _ in $(seq 1 90); do
-  code=$(curl -s -o /dev/null -w '%{http_code}' -u sync:sync-password -X PROPFIND -H 'Depth: 0' "${url%sync/}" || true)
+  code=$(curl -s -o /dev/null -w '%{http_code}' -u "$login" -X PROPFIND -H 'Depth: 0' "${url%sync/}" || true)
   [ "$code" = 207 ] && break
   sleep 2
 done
 [ "$code" = 207 ] || { docker logs "sync-$1" >&2; exit 1; }
-curl -s -o /dev/null -u sync:sync-password -X MKCOL "$url"
+curl -s -o /dev/null -u "$login" -X MKCOL "$url"
 echo "WEBDAV_URL=$url WEBDAV_USER=sync WEBDAV_PASSWORD=sync-password"

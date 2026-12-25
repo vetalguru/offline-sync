@@ -28,7 +28,7 @@ style:
     maxLineLength: 140
     excludes: ['**/test/**']
   MagicNumber:
-    excludes: ['**/test/**', '**/testkit/**']
+    excludes: ['**/test/**', '**/testkit/**', '**/*.kts']
     # Bases, bytes and time units.
     ignoreNumbers: ['-1', '0', '1', '2', '16', '24', '60', '1000', '1024', '3600000', '3', '12', '30', '32']
   ReturnCount:

@@ -1,3 +1,10 @@
+buildscript {
+    dependencies {
+        // The Android plugin brings its own Kotlin; the library needs this one.
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.20")
+    }
+}
+
 plugins {
     id("com.android.application") version "9.4.1"
 }
