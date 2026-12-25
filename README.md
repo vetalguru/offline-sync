@@ -16,7 +16,8 @@ NAS, or on the app's own server. A Kotlin library for Android and the JVM.
   to the other without doubles.
 
 How it works and why: [docs/design.md](docs/design.md). What a storage must do:
-[docs/storages.md](docs/storages.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+[docs/storages.md](docs/storages.md). Moving an app onto it:
+[docs/migration.md](docs/migration.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Modules
 
