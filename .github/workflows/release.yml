@@ -23,4 +23,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           .github/scripts/release-notes.sh "$(cat VERSION)" > notes.md
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "offline-sync $GITHUB_REF_NAME" --notes-file notes.md
+          # Made on the web page together with the tag, the release is there already.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then do=edit; else do=create; fi
+          gh release "$do" "$GITHUB_REF_NAME" --verify-tag --title "offline-sync $GITHUB_REF_NAME" --notes-file notes.md
