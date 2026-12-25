@@ -29,6 +29,12 @@ How it works and why: [docs/design.md](docs/design.md). What a storage must do:
 | `android` | the phone's SQLite, a folder from the system's picker | Android 9 or later |
 | `testkit` | the tests every storage must pass | |
 
+`go/` has what the servers of such apps share: accounts and device sign-ins,
+password hashes, a brake on guessing them, an SQLite database with migrations,
+nightly copies. The sync itself stays in each server, because that is where
+the apps differ: one checks records of fixed kinds and takes photos, the other
+decides two halves of an operation together.
+
 ## Use
 
 ```kotlin

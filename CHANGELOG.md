@@ -20,4 +20,6 @@ All notable changes, newest first. The format follows
   encrypted.
 - Android: the phone's SQLite and folders picked in the system's picker, tested
   on Android 9 and 15.
+- `go/`: accounts, password hashes, a sign-in limiter, SQLite with migrations
+  and backups for the apps' servers.
 - The automatic readable copy in a folder on the device.

@@ -153,6 +153,47 @@ jobs:
           path: android-check/build/reports
           retention-days: 3
 
+  # --- Go (parts of the apps' servers) ---------------------------------------
+
+  go-test:
+    name: "Go: tests, coverage (minimum 85%), arm/v7"
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - run: go test -race -coverpkg=./... -coverprofile=/tmp/cover.out ./...
+      - run: go tool cover -func=/tmp/cover.out | awk '{ print } END { if ($3 + 0 < 85) { print "::error::coverage " $3 " is below 85%"; exit 1 } }'
+      # The NAS is 32-bit ARM: run the real test binaries there, under QEMU.
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm
+      - run: |
+          for p in accounts auth backup loginlimit sqlitedb; do
+            CGO_ENABLED=0 GOARCH=arm GOARM=7 go test -c -o "/tmp/arm/$p.test" "./$p"
+            docker run --rm --platform linux/arm/v7 -v /tmp/arm:/t:ro arm32v7/debian:bullseye-slim "/t/$p.test"
+          done
+
+  go-lint:
+    name: "Go: golangci-lint, gofmt"
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - run: go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 run ./...
+      - run: go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 fmt --diff ./...
+
   kotlin-style:
     name: "Kotlin: ktlint and detekt"
     runs-on: ubuntu-24.04
