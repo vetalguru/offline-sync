@@ -18,4 +18,6 @@ All notable changes, newest first. The format follows
 - Folders on WebDAV servers, tested with Apache and Nextcloud.
 - Network folders over SMB 2 and 3, tested with Samba: plain, signed and
   encrypted.
+- Android: the phone's SQLite and folders picked in the system's picker, tested
+  on Android 9 and 15.
 - The automatic readable copy in a folder on the device.

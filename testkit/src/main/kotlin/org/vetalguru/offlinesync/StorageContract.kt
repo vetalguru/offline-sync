@@ -7,16 +7,16 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
-import org.vetalguru.offlinesync.jdbc.JdbcDb
 
 /** What docs/storages.md asks of a [Storage], tried on an empty one. */
 object StorageContract {
     private const val DIR = "11111111-1111-4111-8111-111111111111"
     private const val BIG = 5_000_000
 
-    fun check(s: Storage) {
+    /** [openDb] gives a new empty database. */
+    fun check(s: Storage, openDb: () -> Db) {
         files(s)
-        twoDevices(s)
+        twoDevices(s, openDb)
     }
 
     private fun files(s: Storage) {
@@ -54,12 +54,12 @@ object StorageContract {
         assertEquals(emptyList<Storage.Entry>(), s.list("$DIR/log"))
     }
 
-    private fun twoDevices(s: Storage) {
+    private fun twoDevices(s: Storage, openDb: () -> Db) {
         val space = "22222222-2222-4222-8222-222222222222"
         val secret = SpaceFolder.create(s, space, "contract")
         assertEquals(space, SpaceFolder.find(s, "contract", secret))
-        JdbcDb.inMemory().use { one ->
-            JdbcDb.inMemory().use { two ->
+        openDb().use { one ->
+            openDb().use { two ->
                 val stores = listOf(one, two).map { db -> RecordStore(db).also { it.openSpace("home", space) } }
                 val syncs = stores.map { FolderSync(s, it, space, secret, limits = FolderSync.Limits(changeFiles = 2)) }
                 for (round in 1..4) {

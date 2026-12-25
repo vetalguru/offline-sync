@@ -1,0 +1,19 @@
+name: Set up the Android build
+description: Java 17, the Android SDK platform of compileSdk, and Gradle.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: 17
+
+    # The runner image has the SDK; compileSdk 37 may be newer than its platforms.
+    - name: Install the SDK platform
+      shell: bash
+      run: |
+        (yes || true) | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+        "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
+
+    - uses: gradle/actions/setup-gradle@v4

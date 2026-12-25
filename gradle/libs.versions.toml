@@ -7,6 +7,8 @@ smbj = "0.15.0"
 sqlite-jdbc = "3.55.0.0"
 slf4j = "2.0.20"
 junit = "4.13.2"
+# The classes of Android 9 (API 28, the lowest supported), built from AOSP by the Robolectric project.
+android = "9-robolectric-4913185-2"
 
 [libraries]
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
@@ -15,6 +17,7 @@ okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 smbj = { module = "com.hierynomus:smbj", version.ref = "smbj" }
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite-jdbc" }
 slf4j-nop = { module = "org.slf4j:slf4j-nop", version.ref = "slf4j" }
+android = { module = "org.robolectric:android-all", version.ref = "android" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]

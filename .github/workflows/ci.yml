@@ -100,6 +100,59 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -y -q samba
       - run: eval "$(sudo .github/scripts/samba.sh ${{ matrix.mode }})" && ./gradlew :smb:test
 
+  android:
+    name: "Android ${{ matrix.api }}: SQLite, folders, WebDAV and SMB on an emulator"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 28  # Android 9, the lowest supported
+            target: default
+          - api: 35  # Android 15
+            target: google_apis
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ./.github/actions/setup-android
+      - name: Build first (outside the emulator time)
+        working-directory: android-check
+        run: ../gradlew assembleDebug assembleDebugAndroidTest
+      - name: Start the servers
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q samba
+          .github/scripts/webdav.sh apache
+          sudo .github/scripts/samba.sh default
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          disable-animations: true
+          working-directory: android-check
+          script: >-
+            ../gradlew connectedDebugAndroidTest
+            -Pandroid.testInstrumentationRunnerArguments.webdav=http://10.0.2.2:8088/share/sync/
+            -Pandroid.testInstrumentationRunnerArguments.smb=8445
+      - name: No test was skipped
+        run: |
+          f=$(find android-check/build/outputs/androidTest-results -name 'TEST-*.xml')
+          grep -h '<testsuite ' $f
+          ! grep -q '<skipped' $f
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: android-reports-${{ matrix.api }}
+          path: android-check/build/reports
+          retention-days: 3
+
   kotlin-style:
     name: "Kotlin: ktlint and detekt"
     runs-on: ubuntu-24.04

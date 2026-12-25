@@ -8,6 +8,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.vetalguru.offlinesync.jdbc.JdbcDb
 
 class LocalFolderTest {
     @get:Rule
@@ -15,7 +16,7 @@ class LocalFolderTest {
     private val folder by lazy { LocalFolder(dir.root.toPath()) }
 
     @Test
-    fun itKeepsWhatStoragesPromise() = StorageContract.check(folder)
+    fun itKeepsWhatStoragesPromise() = StorageContract.check(folder, JdbcDb::inMemory)
 
     @Test
     fun aFolderThatCannotBeUsedSaysSo() {

@@ -7,6 +7,7 @@ import org.junit.Before
 import org.junit.Test
 import org.vetalguru.offlinesync.StorageContract
 import org.vetalguru.offlinesync.StorageException
+import org.vetalguru.offlinesync.jdbc.JdbcDb
 
 /** Against a real Samba: `.github/scripts/samba.sh` starts one with an empty share. */
 class SmbServerTest {
@@ -18,7 +19,7 @@ class SmbServerTest {
     fun needsAServer() = assumeNotNull(port)
 
     @Test
-    fun itKeepsWhatStoragesPromise() = folder("contract").use { StorageContract.check(it) }
+    fun itKeepsWhatStoragesPromise() = folder("contract").use { StorageContract.check(it, JdbcDb::inMemory) }
 
     @Test
     fun problemsSayWhoCanHelp() {

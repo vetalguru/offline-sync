@@ -5,6 +5,5 @@ plugins {
 
 dependencies {
     api(project(":core"))
-    implementation(project(":jdbc"))
     implementation(libs.junit)
 }
