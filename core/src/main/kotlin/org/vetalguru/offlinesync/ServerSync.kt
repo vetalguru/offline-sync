@@ -9,7 +9,12 @@ interface SyncServer {
      */
     data class Answer(val cursor: Long, val more: Boolean, val records: List<Record>, val dropped: List<Key> = emptyList())
 
-    /** Sends [changes] and returns what is new after [cursor]. Throws when the server did not take them. */
+    /**
+     * Sends [changes] and returns what is new after [cursor]. Throws when the
+     * server did not take them. All of them count as sent, so an app leaves
+     * out what is not this device's to send, such as a part of an operation
+     * whose other part only another person has.
+     */
     fun exchange(cursor: Long, changes: List<Record>): Answer
 }
 

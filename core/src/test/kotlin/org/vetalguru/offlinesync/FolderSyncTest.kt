@@ -43,6 +43,19 @@ class FolderSyncTest {
     }
 
     @Test
+    fun aSpaceCanBeLookedAtWithoutJoiningIt() {
+        val a = device("a")
+        a.note("a", "1")
+        a.sync()
+        a.note("a", "2")
+        a.sync()
+        val files = storage.files.toMap()
+        assertEquals(listOf("2"), SpaceFolder.look(storage, HOME, secret).map { it.text })
+        assertThrows(WrongKeyException::class.java) { SpaceFolder.look(storage, HOME, SpaceSecret.random()) }
+        assertEquals(files, storage.files)
+    }
+
+    @Test
     fun aSyncWithNothingNewWritesNothing() {
         val a = device("a")
         a.note("a", "1")

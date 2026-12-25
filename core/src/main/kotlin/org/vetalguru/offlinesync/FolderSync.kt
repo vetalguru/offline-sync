@@ -77,7 +77,7 @@ class FolderSync(
     fun forget() = lock.withLock { state.clear() }
 
     private fun list(): Map<LogName, Storage.Entry> =
-        storage.list("$space/$LOG").filter { !it.folder }.mapNotNull { e -> LogName.parse(e.name)?.let { it to e } }.toMap()
+        storage.list("$space/${SpaceFolder.LOG}").filter { !it.folder }.mapNotNull { e -> LogName.parse(e.name)?.let { it to e } }.toMap()
 
     // --- The own files ----------------------------------------------------
 
@@ -246,7 +246,7 @@ class FolderSync(
         }
     }
 
-    private fun path(name: LogName) = "$space/$LOG/$name"
+    private fun path(name: LogName) = "$space/${SpaceFolder.LOG}/$name"
 
     // --- Photos -----------------------------------------------------------
 
@@ -299,7 +299,6 @@ class FolderSync(
     }
 
     private companion object {
-        const val LOG = "log"
         const val BLOBS = "blobs"
         const val THERE = "there"
         const val GONE = "gone"

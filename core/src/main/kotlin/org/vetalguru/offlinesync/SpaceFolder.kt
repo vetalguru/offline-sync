@@ -10,6 +10,7 @@ import kotlinx.serialization.json.Json
 /** Makes a space in a folder, and finds the one a code belongs to. */
 object SpaceFolder {
     private const val HEADER = "space.json"
+    internal const val LOG = "log"
     private const val FORMAT = "offline-sync"
     private const val VERSION = 1
     private val json = Json { ignoreUnknownKeys = true }
@@ -57,6 +58,25 @@ object SpaceFolder {
     fun spaces(storage: Storage, app: String): List<String> = storage.list("")
         .map { it.name.trimEnd('/') }
         .filter { name.matches(it) && header(storage, it)?.app == app }
+
+    /**
+     * The newest version of every record in the space, without joining it:
+     * to say what a code opens, or to take the code of another space from a
+     * record. Files that do not open are left out.
+     */
+    fun look(storage: Storage, space: String, secret: SpaceSecret): List<Record> {
+        val key = SpaceKey(secret, space)
+        check(storage, space, key)
+        return storage.list("$space/$LOG").mapNotNull { LogName.parse(it.name) }
+            .flatMap { name ->
+                try {
+                    LogFile.decode(name, space, storage.read("$space/$LOG/$name"), key).orEmpty()
+                } catch (_: StorageException.NotFound) {
+                    emptyList()
+                }
+            }
+            .groupBy { it.key }.values.map { it.max() }
+    }
 
     private fun opens(storage: Storage, space: String, secret: SpaceSecret) =
         header(storage, space)?.let { valid(it, SpaceKey(secret, space)) } == true
