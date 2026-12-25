@@ -163,4 +163,25 @@ class RecordStoreTest {
         }
         assertNull(store.get(Key(HOME, "note", "a")))
     }
+
+    @Test
+    fun severalChangesAreToldOfOnceAndOnlyWhenTheyAreThere() {
+        val told = mutableListOf<Set<Key>>()
+        store.onChange = { told += it }
+        store.together {
+            store.save(note("a", "one"))
+            store.save(note("b", "two"))
+            assertEquals(0, told.size)
+        }
+        assertEquals(listOf(setOf(Key(HOME, "note", "a"), Key(HOME, "note", "b"))), told)
+        assertThrows(IllegalStateException::class.java) {
+            store.together {
+                store.save(note("c", "three"))
+                error("stop")
+            }
+        }
+        assertEquals(1, told.size)
+        store.save(note("c", "three"))
+        assertEquals(setOf(Key(HOME, "note", "c")), told.last())
+    }
 }

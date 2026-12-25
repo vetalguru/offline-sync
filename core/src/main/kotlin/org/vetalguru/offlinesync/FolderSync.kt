@@ -71,7 +71,7 @@ class FolderSync(
     }
 
     /** Changes that are not in the folder yet. */
-    val pending: Boolean get() = store.pending(remote, state.sent, 1, space).records.isNotEmpty()
+    val unsent: Int get() = store.unsent(remote, state.sent, space)
 
     /** Forgets this folder. The records stay on the device, and the folder stays as it is. */
     fun forget() = lock.withLock { state.clear() }
@@ -116,7 +116,7 @@ class FolderSync(
     }
 
     /** The file is in the listing, whole. That may be news: the answer to the upload can have been lost. */
-    private fun confirm(f: FolderState.Own, there: Storage.Entry) = store.db.transaction {
+    private fun confirm(f: FolderState.Own, there: Storage.Entry) = store.together {
         state.setOwn(f.copy(state = FolderState.State.SEEN))
         state.sent = maxOf(state.sent, f.name.last)
         state.filed = maxOf(state.filed, f.name.last)
@@ -138,7 +138,7 @@ class FolderSync(
         state.dropOwn(f.name)
     }
 
-    private fun restart() = store.db.transaction {
+    private fun restart() = store.together {
         state.newStream()
         state.snapshotDue = 1
     }
@@ -197,7 +197,7 @@ class FolderSync(
                 state.setSeen(name.toString(), FolderState.Seen(ok = false, size, store.now()))
                 return null
             }
-            return store.db.transaction {
+            return store.together {
                 val news = store.merge(records, remote)
                 state.setSeen(name.toString(), FolderState.Seen(ok = true, size, store.now()))
                 if (name.isSnapshot || name.first!! <= cursor + 1) cursor = maxOf(cursor, name.last)
@@ -214,7 +214,7 @@ class FolderSync(
         val snapshot = state.snapshotDue != 0L || changes.more || looseFiles() >= limits.changeFiles
         val batch = if (snapshot) store.snapshot(space) else changes
         if (batch.records.isEmpty()) {
-            store.db.transaction {
+            store.together {
                 state.sent = maxOf(state.sent, batch.upTo)
                 state.snapshotDue = 0
             }
@@ -238,7 +238,7 @@ class FolderSync(
         val file = FolderState.Own(name, FolderState.State.WRITING, sealed.size.toLong(), store.now())
         state.setOwn(file)
         storage.write(path(name), sealed)
-        store.db.transaction {
+        store.together {
             state.setOwn(file.copy(state = FolderState.State.DONE))
             state.sent = batch.upTo
             state.filed = batch.upTo

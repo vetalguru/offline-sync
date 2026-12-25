@@ -24,9 +24,15 @@ class RecordStore(
     internal val now: () -> Long = System::currentTimeMillis,
     private val newId: () -> String = { UUID.randomUUID().toString() },
 ) {
-    /** Called after every change, on the thread that made it. */
+    /**
+     * Called after a change is in the database, on the thread that made it,
+     * with the records to read again. Two threads may call it at once.
+     */
     @Volatile
-    var onChange: (() -> Unit)? = null
+    var onChange: ((Set<Key>) -> Unit)? = null
+
+    // Of the transaction that runs now; only one runs at a time.
+    private var changed: MutableSet<Key>? = null
 
     init {
         Schema.migrate(db)
@@ -34,6 +40,22 @@ class RecordStore(
     }
 
     val deviceId: String get() = meta(DEVICE)!!
+
+    /** Several changes as one: all or none, and one call of [onChange] after them. */
+    fun <T> together(block: () -> T): T {
+        var tell: Set<Key> = emptySet()
+        val result = db.transaction {
+            if (changed != null) return@transaction block()
+            val keys = LinkedHashSet<Key>().also { changed = it }
+            try {
+                block().also { tell = keys }
+            } finally {
+                changed = null
+            }
+        }
+        if (tell.isNotEmpty()) onChange?.invoke(tell)
+        return result
+    }
 
     // --- Spaces ----------------------------------------------------------
 
@@ -217,6 +239,14 @@ class RecordStore(
         )
     }
 
+    /** How many changes came after [sent] and not from [remote]. */
+    internal fun unsent(remote: String, sent: Long, space: String? = null): Int = db.query(
+        "SELECT count(*) FROM os_records WHERE seq > ? AND source <> ? AND space LIKE ?",
+        sent,
+        remote,
+        space ?: "%",
+    ) { it.long(0).toInt() }.single()
+
     /** Everything known of a space, with the number it reaches. */
     internal fun snapshot(space: String): Batch =
         db.transaction { Batch(all(space, deleted = null).map(::withParts), lastSeq(), more = false) }
@@ -367,16 +397,13 @@ class RecordStore(
 
     // --- Database --------------------------------------------------------
 
-    private fun <T> change(block: (Changes) -> T): T {
+    private fun <T> change(block: (Changes) -> T): T = together {
         val out = Changes()
-        val result = db.transaction {
-            block(out).also {
-                if (out.removed.isNotEmpty()) projection.remove(out.removed.toList())
-                if (out.put.isNotEmpty()) projection.put(out.put.values.toList())
-            }
+        block(out).also {
+            if (out.removed.isNotEmpty()) projection.remove(out.removed.toList())
+            if (out.put.isNotEmpty()) projection.put(out.put.values.toList())
+            changed!! += out.removed + out.put.keys
         }
-        if (out.put.isNotEmpty() || out.removed.isNotEmpty()) onChange?.invoke()
-        return result
     }
 
     private fun write(r: Record, source: String, out: Changes) {

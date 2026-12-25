@@ -42,19 +42,19 @@ class ServerSync(
             val out = store.pending(remote, state.sent, batch, whole = true)
             val answer = server.exchange(state.cursor(CURSOR), out.records)
             val dropped = answer.dropped.toSet()
-            received += store.db.transaction {
+            received += store.together {
                 state.sent = out.upTo
                 state.setCursor(CURSOR, answer.cursor)
                 store.mergeDecided(answer.records, out.records.filter { it.key in dropped }, remote)
             }
             sent += out.records.size
-            if (!answer.more && !out.more && !pending) return Report(round, sent, received)
+            if (!answer.more && !out.more && unsent == 0) return Report(round, sent, received)
         }
         error("the sync did not finish in $MAX_ROUNDS rounds")
     }
 
-    /** Changes the server has not seen. */
-    val pending: Boolean get() = store.pending(remote, state.sent, 1).records.isNotEmpty()
+    /** How many changes here the server has not seen. */
+    val unsent: Int get() = store.unsent(remote, state.sent)
 
     /** Forgets this server: when it is connected again, everything is new to it. */
     @Synchronized

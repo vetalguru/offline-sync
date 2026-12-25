@@ -26,9 +26,9 @@ class ServerSyncTest {
         clock.now += 10
         a.note("a3", "later")
         val sync = a.toServer()
-        assertTrue(sync.pending)
+        assertTrue(sync.unsent > 0)
         sync.sync()
-        assertFalse(sync.pending)
+        assertEquals(0, sync.unsent)
         b.toServer().sync()
         assertEquals(a.notes(), b.notes())
         assertEquals("later", b.text("a3"))
@@ -52,7 +52,7 @@ class ServerSyncTest {
         a.note("x", "1")
         server.down = true
         assertThrows(StorageException.Offline::class.java) { a.toServer().sync() }
-        assertTrue(a.toServer().pending)
+        assertTrue(a.toServer().unsent > 0)
         server.down = false
         server.drop = "x"
         a.toServer().sync()

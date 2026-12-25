@@ -46,12 +46,12 @@ class FolderSyncTest {
     fun aSyncWithNothingNewWritesNothing() {
         val a = device("a")
         a.note("a", "1")
-        assertTrue(a.syncs.single().pending)
+        assertTrue(a.syncs.single().unsent > 0)
         assertEquals(1, a.sync().sent)
         val files = storage.files.toMap()
         repeat(3) { assertEquals(0, a.sync().sent) }
         assertEquals(files, storage.files)
-        assertFalse(a.syncs.single().pending)
+        assertEquals(0, a.syncs.single().unsent)
     }
 
     @Test
