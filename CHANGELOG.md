@@ -6,6 +6,14 @@ All notable changes, newest first. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-26
+
+### Fixed
+
+- `load` also takes in a part of a linked operation that was deleted before the
+  operation's last change. Without it a server that still had the part refused
+  the next sync. Nothing that is shown was ever missing.
+
 ## [0.1.0] - 2026-12-25
 
 ### Added

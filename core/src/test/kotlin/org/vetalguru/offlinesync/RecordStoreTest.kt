@@ -134,6 +134,20 @@ class RecordStoreTest {
     }
 
     @Test
+    fun aPartGivenUpBeforeTheLastChangeIsLoadedToo() {
+        val records = listOf(
+            other(HOME, "tx", "t", "both", 100, deleted = true),
+            other(MINE, "tx", "t", "mine", 200),
+        )
+        assertEquals(2, store.load(records))
+        assertEquals(records, store.all(deleted = null))
+        assertEquals(0, store.waiting)
+        assertEquals(0, store.load(records))
+        // A device that missed it learns of it.
+        assertEquals(setOf(HOME, MINE), store.pending("r", 0, 9).records.map { it.space }.toSet())
+    }
+
+    @Test
     fun movingASpaceTakesItsIdAlongEverywhere() {
         store.save(tx("t", "from $MINE", HOME, MINE))
         store.save(Draft(HOME, "person", MINE, body("me")))

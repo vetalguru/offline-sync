@@ -179,7 +179,11 @@ class RecordStore(
     fun load(records: List<Record>): Int = change { out ->
         val open = spaces().map { it.id }.toSet()
         for (r in records) check(r.space in open) { "the space ${r.space} is not open" }
-        take(aligned(records.map { it.copy(body = canonical(it.body)) }), "", out)
+        val loaded = aligned(records.map { it.copy(body = canonical(it.body)) })
+        take(loaded, "", out)
+        // A part that was given up before the last change of its operation. It
+        // shows nothing, but a server or another device may not know of it yet.
+        for (r in loaded) if (r.deleted && get(r.key) == null) write(r, "", out)
         out.put.size
     }
 
